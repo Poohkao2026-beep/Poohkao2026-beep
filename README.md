@@ -1,6 +1,8 @@
 <div align="center">
   <img src="assets/poohkao-logo.svg" alt="poohkao.platforms logo" width="360">
 
+  <p><a href="https://poohkao-platforms.vercel.app/">Visit Poohkao Platforms</a></p>
+
   <br><br>
 
   <a href="https://mail.google.com/mail/?view=cm&fs=1&to=poohkao2026@gmail.com">
@@ -17,7 +19,7 @@
 <img src="assets/daybreak.svg" alt="daybreak. A little more structure. A little less pressure." width="100%">
 </div>
 <div align="center">
-  <a href="https://daybreakproduct.vercel.app">Product website</a>
+  <a href="https://poohkao-platforms.vercel.app/daybreak">Daybreak product website</a> · <a href="https://poohkao-platforms.vercel.app/daybreak/th" lang="th">ภาษาไทย</a>
 </div>
 
 <br>
