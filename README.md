@@ -2,9 +2,9 @@
   <img src="assets/poohkao-logo.svg" alt="poohkao.platforms logo" width="360">
 
   <h1>Correctness first. Then speed.</h1>
-  <p><strong>Systems engineering · Market data · Calm software</strong></p>
-  <p>I’m Poohkao. I build C/C++ and Python systems with explicit contracts,<br>and local-first products that make the next step feel clear.</p>
-  <p><a href="https://poohkao-platforms.vercel.app/">Explore Poohkao Platforms</a> · <a href="#selected-work">Selected work</a> · <a href="#engineering-principles">Engineering principles</a></p>
+  <p><strong>Systems engineering · Replayable data · Thoughtful products</strong></p>
+  <p>I’m Poohkao, an engineer in Bangkok working with C/C++ and Python.<br>I build toward predictable systems, explainable failures, and calm, local-first products.</p>
+  <p><a href="https://poohkao-platforms.vercel.app/">Explore Poohkao Platforms</a> · <a href="#selected-work">Selected work</a> · <a href="#engineering-principles">Engineering principles</a> · <a href="#security-and-trust-boundaries">Security</a></p>
 
   <br><br>
 
@@ -20,26 +20,49 @@
 
 ## Selected work
 
-My work connects two priorities: predictable behavior inside the system and a clear experience for the person using it. [Poohkao Platforms](https://poohkao-platforms.vercel.app/) brings the products, technical direction, and roadmap together.
+I care about what happens at the boundary: when a queue fills, a packet goes missing, an account changes, or an agent sees an unexpected tool result. My work connects systems fundamentals with products that make those states understandable.
 
-| Project | Focus | Status |
+| Project | Engineering focus | Current state |
 | :--- | :--- | :--- |
-| **[SET-PULSE](https://poohkao-platforms.vercel.app/#setpulse)** | Deterministic market data ingestion and replay, designed around sequence integrity and a zero-allocation hot path. | Active design and build |
-| **[PeakPulse Core](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore)** | C++20 lock-free MPMC ring buffer and telemetry ingestion; the concurrency foundation for SET-PULSE. | Public source |
-| **[Daybreak](https://poohkao-platforms.vercel.app/daybreak)** | A calm study planner that turns deadlines into one doable next step. | Public preview · English & Thai |
+| **[SET-PULSE](https://poohkao-platforms.vercel.app/engineering#setpulse)** | Market data ingestion and replay: explicit sequencing, bounded storage, and a defined determinism contract. | Design & development; performance targets await verification. |
+| **[PeakPulse Core](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore)** | C++20 bounded MPMC ring buffer, unit and stress tests, and a benchmark harness with delivery checks. | Public early-stage library; broader simulation and telemetry pipeline planned. |
+| **[Daybreak](https://poohkao-platforms.vercel.app/daybreak)** | Bilingual study planning with browser-local records, optional account sync, and consent-based study support. | Public web preview · English & Thai. |
+| **[Chropexlash](https://poohkao-platforms.vercel.app/chropexlash)** | Proposed time-travel debugging for agents: captured observations, checkpoints, and counterfactual branches. | Product concept; interactive fixtures, no public runtime. |
 
-### SET-PULSE · Current focus
+[Explore the platform](https://poohkao-platforms.vercel.app/) · [Architecture & roadmap](https://poohkao-platforms.vercel.app/engineering) · [Read the SET-PULSE design note](https://poohkao-platforms.vercel.app/blog/set-pulse)
 
-A replay engine should make its behavior explainable before its speed becomes a headline. SET-PULSE starts with the message model, sequence rules, journal format, and determinism contract.
+## Architecture · Make the contract inspectable
 
-- **Deterministic replay:** target byte-identical output when replaying the same journal.
-- **Sequence integrity:** surface gaps and duplicates as explicit events.
-- **Allocation discipline:** design the hot path around pre-sized pools and fixed-capacity rings.
-- **Observability:** make lag, drops, and recovery visible through counters and telemetry.
+### SET-PULSE: one processing contract for live input and replay
 
-These are design targets under development. Performance results will follow measured, reproducible benchmarks.
+```text
+UDP / journal file → Decoder → Sequencer → Bounded ring → Consumers
+                               │                          │
+                     gaps · duplicates · reorders    Journal → Replay
+```
 
-**Roadmap:** specification → ingestion and sequencing → journal and replay → benchmarks and public documentation.
+This is the proposed architecture. Exchange adapters, recovery policies, allocation checks, and byte-for-byte replay verification remain engineering work to implement and validate.
+
+- **Define determinism precisely.** Pin the engine version, configuration, initial state, and captured external inputs. A shared interface alone does not make concurrent execution deterministic.
+- **Bound memory and pressure.** Target no dynamic allocation after initialization on the defined hot path. Specify queue-full behavior and expose overflow; bounded storage needs an explicit recovery policy.
+- **Separate detection from recovery.** A gap event identifies incomplete state. Restoring that state depends on the feed protocol and belongs in a documented adapter contract.
+- **Make persistence explicit.** Journal framing, versioning, integrity checks, and incomplete writes need defined behavior. Accepting an event into memory is different from persisting it durably.
+
+**Next evidence:** event-model specification → malformed-input and sequence fixtures → allocation and overflow checks → replay comparisons → reproducible latency and throughput measurements.
+
+### PeakPulse Core: understand the primitive before composing the system
+
+The public implementation uses a bounded, array-based MPMC queue with per-slot sequence numbers. Full and empty results leave retry, drop, or backoff decisions to the caller. Its tests and benchmark harness provide concrete code to inspect alongside the design.
+
+The repository documents a critical limitation: **the queue is not strictly lock-free**; a producer paused between claiming and publishing a slot can delay consumers. Sanitizer and cross-platform coverage are incomplete, and the checked-in benchmark sample is a preliminary single-machine run. These limits matter when choosing where the primitive belongs.
+
+[Read the implementation and limitations](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore#queue-design) · [Benchmark methodology](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore/blob/main/docs/benchmarking.md)
+
+### Chropexlash: replay has a capture boundary
+
+The concept asks how to explain an agent failure using the observations that influenced it: tool responses, relevant file changes, clock observations, and supported runtime effects. The proposed stack explores C++17 capture, Rust trace/replay workers, and Python integration; these are planned components, not shipped capabilities.
+
+Replaying a recorded model response and requesting a new generation are different operations. A useful debugger must declare unsupported effects and incomplete traces before claiming determinism. The [interactive concept](https://poohkao-platforms.vercel.app/chropexlash) demonstrates that workflow with authored browser fixtures.
 
 <br>
 
@@ -56,48 +79,19 @@ These are design targets under development. Performance results will follow meas
 
 **[Watch the daybreak. film](https://youtu.be/jAtZK2XFjIM)**
 
-</div>
-
-<br>
-
-<div align="center">
-
-**[Try the planner](https://daybreak-study-planner.vercel.app/planner)**  ·  [Source](https://github.com/Poohkao2026-beep/Daybreak-study-planner)  ·  [Preview guide](https://github.com/Poohkao2026-beep/Daybreak-study-planner/blob/main/packages/planner-launcher/README.md)
+**[Try the planner](https://daybreak-study-planner.vercel.app/planner)** · [Source](https://github.com/Poohkao2026-beep/Daybreak-study-planner) · [Preview guide](https://github.com/Poohkao2026-beep/Daybreak-study-planner/blob/main/packages/planner-launcher/README.md)
 
 </div>
 
-<br>
+## Daybreak · Calm software, practical boundaries
 
-## Daybreak · Calm software, practical purpose
+Choose the next study task, protect focus time, and review progress in English or Thai. The hosted preview uses Next.js and React, IndexedDB for guest records, and optional Firebase-backed accounts and synchronization. Study support and weather cross separate server-side provider boundaries.
 
-A calm, local-first study planner for choosing the next task, protecting focus time, and reviewing progress.
+- **Local ownership:** guest planning records stay in the browser; JSON backup and restore provide a recovery path. First use and cloud features need connectivity.
+- **Optional services:** AI study support requires sign-in and consent. Ordinary planning does not depend on AI responses.
+- **Clear source scope:** the public repository contains the preview launcher and an earlier Foundation edition. Running its root source starts Foundation; the launcher opens the current hosted preview.
 
-<table>
-<tr>
-<td width="33%" valign="top">
-
-### One next step
-Today shows one realistic next action, with everything else quietly below it.
-
-</td>
-<td width="33%" valign="top">
-
-### Protected focus
-25, 50 or 90-minute sessions. Soft rain or brown noise plays only after you press start.
-
-</td>
-<td width="33%" valign="top">
-
-### Room to think
-Optional, consent-based AI study support. It explains and quizzes. It never writes your graded work.
-
-</td>
-</tr>
-</table>
-
-The core planner stores data in the browser with IndexedDB and supports offline use without an account. English and Thai interfaces make the same thoughtful workflow available in both languages.
-
-<br>
+The [preview guide](https://github.com/Poohkao2026-beep/Daybreak-study-planner/blob/main/packages/planner-launcher/README.md) records the stack, release checks, access requirements, and remaining validation. Account synchronization and provider readiness need their own evidence beyond a successful build.
 
 ## Technical focus
 
@@ -112,31 +106,53 @@ The core planner stores data in the browser with IndexedDB and supports offline 
 <img src="https://img.shields.io/badge/SQL-1F1D1A?style=flat-square&logoColor=EAE5DC" alt="SQL">
 </p>
 
-- **Systems & concurrency:** C/C++20, memory management, lock-free queues, memory ordering, and cache-aware data structures.
-- **Data pipelines:** ingestion, sequencing, journaling, and replay, with integrity and observability as design inputs.
-- **Product engineering:** JavaScript, React, Next.js, and IndexedDB for accessible, local-first interfaces.
-- **Ongoing practice:** algorithms and data structures on [LeetCode](https://leetcode.com/u/OSKMOUNTAIN2027/), supported by small, checked builds.
-
-<br>
+- **Systems:** C/C++20, object lifetime, memory ordering, bounded queues, cache behavior, and contention. Distinguish atomic operations from progress guarantees.
+- **Data integrity:** sequencing, explicit anomaly events, journal formats, durability boundaries, and reproducible replay.
+- **Product engineering:** JavaScript, React, Next.js, IndexedDB, and account-aware data flows; make offline, recovery, and provider-failure states understandable.
+- **Fundamentals:** Python, SQL, data structures, and [algorithm practice](https://leetcode.com/u/OSKMOUNTAIN2027/). Understand the mechanism and failure modes before adding another abstraction.
 
 ## Engineering principles
 
-| Principle | In practice |
+| Principle | How I approach the work |
 | :--- | :--- |
-| **Correctness before speed** | Define behavior and failure conditions first; make performance claims only when measurements can be reproduced. |
-| **Explicit contracts** | Document message formats, sequence rules, interfaces, and recovery expectations before adding complexity. |
-| **Visible failure** | Surface gaps, drops, and recovery states so behavior can be investigated. |
-| **Local-first ownership** | Keep core product workflows useful offline and make consent and data boundaries clear. |
-| **Accessible interaction** | Treat readable interfaces, predictable behavior, and accessibility as design requirements. |
-| **Evidence in the work** | Record the problem, the options, the decision, and the checks that support it. |
+| **Correctness before speed** | Define invariants and failure conditions, then measure. Publish workload, hardware, compiler settings, and limitations with performance results. |
+| **Architecture as explicit decisions** | Write down responsibilities, ownership, contracts, and rejected alternatives. Keep assumptions close to the code that relies on them. |
+| **Visible failure** | Distinguish network gaps, rejected handoffs, persistence failures, and provider outages. Counters should explain what happened. |
+| **Tests that challenge the contract** | Exercise wraparound, contention, malformed input, interrupted recovery, and replay divergence. Treat planned checks separately from completed verification. |
+| **Understand before abstracting** | Trace data movement, allocation, scheduling, and external effects. Choose a tool for its constraints as well as its features. |
+| **Usability is system behavior** | Make consent, offline limits, recovery, language, and accessibility part of the product contract. |
 
-<br>
+## Technical debt · Keep the cost visible
+
+My standard for debt is a decision record: **what is deferred, why, who owns it, what can fail, and what triggers repayment**.
+
+- **Prioritize by consequence:** data loss, broken access boundaries, and correctness defects come before cosmetic cleanup. Record likelihood, impact, and the cost of waiting.
+- **Refactor in reviewable steps:** establish the behavior to preserve, change one boundary at a time, and keep a rollback path. Add a regression check when it protects a meaningful failure case.
+- **Close with evidence:** a migration needs a recovery check; a concurrency change needs relevant stress and sanitizer evidence; an optimization needs a comparable baseline. A green build answers only part of the question.
+
+Current examples are visible in the work: PeakPulse’s sanitizer and platform gaps, SET-PULSE’s unverified replay and allocation targets, and Daybreak’s remaining account-sync and recovery validation. Naming them makes the next investment clearer.
+
+## Security and trust boundaries
+
+Security is a design and verification responsibility. These are the questions I bring to a system, with implementation status documented per project:
+
+| Boundary | Questions that guide the design |
+| :--- | :--- |
+| **Untrusted input → internal state** | Are lengths, formats, sequence ranges, and resource budgets checked before parsing or applying changes? What happens to truncated or malformed input? |
+| **Browser → account data** | Is identity verified on the server? Is access authorized for the specific record and account? What survives sign-out or an account switch? |
+| **App → external provider** | Are credentials kept server-side, shared context intentional, and consent explicit? Can the core workflow tolerate timeout, quota exhaustion, or provider failure? |
+| **Agent execution → trace storage** | What may be captured? How would secrets be excluded or redacted, access scoped, tenants isolated, and retention enforced? These remain Chropexlash design requirements. |
+| **Dependency → release** | What changed, which permissions are required, and what verifies the shipped artifact? Can an unsafe release be rolled back and affected data recovered? |
+
+A local-first design still needs access controls wherever cloud services exist. Replayability still needs capture consent and careful handling of private data. Neither property is a security certification.
 
 ## Connect
 
-For systems engineering, market data tooling, local-first products, or technical documentation, reach me at **[poohkao2026@gmail.com](mailto:poohkao2026@gmail.com)**.
+For systems engineering, market data tooling, local-first products, agent debugging, or technical documentation: **[poohkao2026@gmail.com](mailto:poohkao2026@gmail.com)**.
 
-Away from the terminal, I practice guitar. The approach carries over: steady progress, one chord—or one well-understood problem—at a time.
+[Platform](https://poohkao-platforms.vercel.app/) · [Engineering journal](https://poohkao-platforms.vercel.app/blog/set-pulse) · [Help center](https://poohkao-platforms.vercel.app/help) · [LeetCode](https://leetcode.com/u/OSKMOUNTAIN2027/)
+
+Away from the terminal, I practice guitar. Steady progress, one chord—or one well-understood problem—at a time.
 
 <br>
 
@@ -145,10 +161,10 @@ Away from the terminal, I practice guitar. The approach carries over: steady pro
 <div align="center">
   <table border="0">
     <tr>
-      <td align="center" width="53%">
+      <td align="center" width="50%">
         <img src="https://github-stats-extended.vercel.app/api?username=Poohkao2026-beep&theme=tokyonight&hide_border=true&show_icons=true" alt="GitHub Stats" width="100%" />
       </td>
-      <td align="center" width="59%">
+      <td align="center" width="50%">
 <img src="https://github-stats-extended.vercel.app/api/top-langs/?username=Poohkao2026-beep&theme=tokyonight&hide_border=true&layout=compact&exclude_lang=javascript,css,html" alt="Top Languages" width="100%" />
       </td>
     </tr>
