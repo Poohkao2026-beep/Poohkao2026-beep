@@ -33,6 +33,21 @@ A fixed-capacity queue for passing messages between threads. Inspect the Windows
 
 I write down what a system guarantees, where it can fail, and what the tests actually prove. The [engineering notes](docs/engineering-notes.md) cover replay design, queue limitations, Daybreak’s data boundaries, and Chropexlash, an agent-debugging concept.
 
+## GitHub activity
+
+<div align="center">
+  <table border="0">
+    <tr>
+      <td align="center" width="50%">
+        <img src="https://github-stats-extended.vercel.app/api?username=Poohkao2026-beep&theme=tokyonight&hide_border=true&show_icons=true" alt="GitHub Stats" width="100%" />
+      </td>
+      <td align="center" width="50%">
+<img src="https://github-stats-extended.vercel.app/api/top-langs/?username=Poohkao2026-beep&theme=tokyonight&hide_border=true&layout=compact&exclude_lang=javascript,css,html" alt="Top Languages" width="100%" />
+      </td>
+    </tr>
+  </table>
+</div>
+
 ## Connect
 
 [Email](mailto:poohkao2026@gmail.com) · [LeetCode](https://leetcode.com/u/OSKMOUNTAIN2027/)
