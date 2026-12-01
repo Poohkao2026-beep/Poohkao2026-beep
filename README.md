@@ -2,7 +2,7 @@
   <img src="assets/poohkao-logo.svg" alt="poohkao.platforms logo" width="360">
 
   <h1>Hi, I’m Poohkao.</h1>
-  <p>I’m an engineer in Bangkok. I build C++ systems that make failures easier to explain and software that makes studying feel less overwhelming.</p>
+  <p> I build C++ systems that make failures easier to explain and software that makes studying feel less overwhelming.</p>
   <p><a href="https://github.com/Poohkao2026-beep/set-pulse-practice#run">Run a replay</a> · <a href="https://daybreak-study-planner.vercel.app/planner">Try Daybreak</a> · <a href="https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore#build-and-test">Build the C++ queue</a></p>
 
   <a href="https://mail.google.com/mail/?view=cm&fs=1&to=poohkao2026@gmail.com">
