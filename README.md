@@ -1,8 +1,9 @@
 <div align="center">
   <img src="assets/poohkao-logo.svg" alt="poohkao.platforms logo" width="360">
 
-  <h1>Hi, I’m Poohkao.</h1>
-  <p> I build C++ systems that make failures easier to explain and software that makes studying feel less overwhelming.</p>
+  <h1>Poohkao Platforms</h1>
+  <p>I’m Poohkao. I build C++ systems that make failures easier to explain and software that makes studying feel less overwhelming.</p>
+  <p><strong><a href="https://poohkao-platforms.vercel.app/">Explore Poohkao Platforms</a></strong></p>
   <p><a href="https://github.com/Poohkao2026-beep/set-pulse-practice#run">Run a replay</a> · <a href="https://daybreak-study-planner.vercel.app/planner">Try Daybreak</a> · <a href="https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore#build-and-test">Build the C++ queue</a></p>
 
   <a href="https://mail.google.com/mail/?view=cm&fs=1&to=poohkao2026@gmail.com">
@@ -24,7 +25,7 @@ Choose your next study task, set aside focus time, and see what’s coming due. 
 **[PeakPulse Core](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore)** · Public early-stage C++20 library  
 Pass messages between threads without letting the queue grow. See the [verified Windows and Linux builds](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore/pull/5) and [benchmark methodology](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore/blob/main/docs/benchmarking.md). The library is not a finished telemetry or simulation engine.
 
-[Explore Poohkao Platforms](https://poohkao-platforms.vercel.app/) · [Architecture & roadmap](https://poohkao-platforms.vercel.app/engineering) · [Engineering principles](#engineering-principles) · [Security](#security-and-trust-boundaries)
+[Architecture & roadmap](https://poohkao-platforms.vercel.app/engineering) · [Engineering principles](#engineering-principles) · [Security](#security-and-trust-boundaries)
 
 ## Architecture · Make the contract inspectable
 
