@@ -1,12 +1,9 @@
 <div align="center">
   <img src="assets/poohkao-logo.svg" alt="poohkao.platforms logo" width="360">
 
-  <h1>Correctness first. Then speed.</h1>
-  <p><strong>Systems engineering · Replayable data · Thoughtful products</strong></p>
-  <p>I’m Poohkao, an engineer in Bangkok working with C/C++ and Python.<br>I build toward predictable systems, explainable failures, and calm, local-first products.</p>
-  <p><a href="https://poohkao-platforms.vercel.app/">Explore Poohkao Platforms</a> · <a href="#selected-work">Selected work</a> · <a href="#engineering-principles">Engineering principles</a> · <a href="#security-and-trust-boundaries">Security</a></p>
-
-  <br><br>
+  <h1>Hi, I’m Poohkao.</h1>
+  <p>I’m an engineer in Bangkok. I build C++ systems that make failures easier to explain and software that makes studying feel less overwhelming.</p>
+  <p><a href="https://github.com/Poohkao2026-beep/set-pulse-practice#run">Run a replay</a> · <a href="https://daybreak-study-planner.vercel.app/planner">Try Daybreak</a> · <a href="https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore#build-and-test">Build the C++ queue</a></p>
 
   <a href="https://mail.google.com/mail/?view=cm&fs=1&to=poohkao2026@gmail.com">
     <img src="https://img.shields.io/badge/Gmail-3D6B58?style=flat-square&logo=gmail&logoColor=white" alt="Gmail">
@@ -16,24 +13,22 @@
   </a>
 </div>
 
-<br>
-
 ## Selected work
 
-I care about what happens at the boundary: when a queue fills, a packet goes missing, an account changes, or an agent sees an unexpected tool result. My work connects systems fundamentals with products that make those states understandable.
+**[SET-PULSE Practice](https://github.com/Poohkao2026-beep/set-pulse-practice)** · Public C++20 learning exercise  
+Generate a synthetic event stream, write it to a journal, and compare two replay digests. The [foundation notes](https://github.com/Poohkao2026-beep/set-pulse-practice/blob/main/docs/foundation-notes.md) explain what I learned, what the tests cover, and what they don’t. Practice is standalone: it is not an early flagship build or a dependency, and none of its code will be reused in the flagship.
 
-| Project | Engineering focus | Current state |
-| :--- | :--- | :--- |
-| **[SET-PULSE](https://poohkao-platforms.vercel.app/engineering#setpulse)** | Market data ingestion and replay: explicit sequencing, bounded storage, and a defined determinism contract. | Design & development; performance targets await verification. |
-| **[PeakPulse Core](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore)** | C++20 bounded MPMC ring buffer, unit and stress tests, and a benchmark harness with delivery checks. | Public early-stage library; broader simulation and telemetry pipeline planned. |
-| **[Daybreak](https://poohkao-platforms.vercel.app/daybreak)** | Bilingual study planning with browser-local records, optional account sync, and consent-based study support. | Public web preview · English & Thai. |
-| **[Chropexlash](https://poohkao-platforms.vercel.app/chropexlash)** | Proposed time-travel debugging for agents: captured observations, checkpoints, and counterfactual branches. | Product concept; interactive fixtures, no public runtime. |
+**[Daybreak](https://daybreak-study-planner.vercel.app/planner)** · Public web preview in English and Thai  
+Choose your next study task, set aside focus time, and see what’s coming due. Guest records stay in the browser. [Launcher + Foundation](https://github.com/Poohkao2026-beep/Daybreak-study-planner) contains the launcher and an earlier edition, not the source of the hosted Planner.
 
-[Explore the platform](https://poohkao-platforms.vercel.app/) · [Architecture & roadmap](https://poohkao-platforms.vercel.app/engineering) · [Read the SET-PULSE design note](https://poohkao-platforms.vercel.app/blog/set-pulse)
+**[PeakPulse Core](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore)** · Public early-stage C++20 library  
+Pass messages between threads without letting the queue grow. See the [verified Windows and Linux builds](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore/pull/5) and [benchmark methodology](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore/blob/main/docs/benchmarking.md). The library is not a finished telemetry or simulation engine.
+
+[Explore Poohkao Platforms](https://poohkao-platforms.vercel.app/) · [Architecture & roadmap](https://poohkao-platforms.vercel.app/engineering) · [Engineering principles](#engineering-principles) · [Security](#security-and-trust-boundaries)
 
 ## Architecture · Make the contract inspectable
 
-### SET-PULSE: one processing contract for live input and replay
+### SET-PULSE flagship: a separate design for market data ingestion and replay
 
 ```text
 UDP / journal file → Decoder → Sequencer → Bounded ring → Consumers
@@ -41,7 +36,7 @@ UDP / journal file → Decoder → Sequencer → Bounded ring → Consumers
                      gaps · duplicates · reorders    Journal → Replay
 ```
 
-This is the proposed architecture. Exchange adapters, recovery policies, allocation checks, and byte-for-byte replay verification remain engineering work to implement and validate.
+This is a design, not a release. I plan to implement the flagship independently, without a dependency on the Practice repository or reuse of its code. Exchange adapters, recovery policies, allocation checks, and byte-for-byte replay verification still need to be implemented and validated. [Flagship roadmap](https://poohkao-platforms.vercel.app/engineering#setpulse) · [Design note](https://poohkao-platforms.vercel.app/blog/set-pulse)
 
 - **Define determinism precisely.** Pin the engine version, configuration, initial state, and captured external inputs. A shared interface alone does not make concurrent execution deterministic.
 - **Bound memory and pressure.** Target no dynamic allocation after initialization on the defined hot path. Specify queue-full behavior and expose overflow; bounded storage needs an explicit recovery policy.
@@ -54,7 +49,7 @@ This is the proposed architecture. Exchange adapters, recovery policies, allocat
 
 The public implementation uses a bounded, array-based MPMC queue with per-slot sequence numbers. Full and empty results leave retry, drop, or backoff decisions to the caller. Its tests and benchmark harness provide concrete code to inspect alongside the design.
 
-The repository documents a critical limitation: **the queue is not strictly lock-free**; a producer paused between claiming and publishing a slot can delay consumers. Sanitizer and cross-platform coverage are incomplete, and the checked-in benchmark sample is a preliminary single-machine run. These limits matter when choosing where the primitive belongs.
+The repository documents a critical limitation: **the queue is not strictly lock-free**; a producer paused between claiming and publishing a slot can delay consumers. The current CI builds cover Windows and Linux, but do not establish sanitizer coverage or cross-platform performance. The checked-in benchmark sample is a preliminary, unpinned run on one machine.
 
 [Read the implementation and limitations](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore#queue-design) · [Benchmark methodology](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore/blob/main/docs/benchmarking.md)
 
@@ -79,7 +74,7 @@ Replaying a recorded model response and requesting a new generation are differen
 
 **[Watch the daybreak. film](https://youtu.be/jAtZK2XFjIM)**
 
-**[Try the planner](https://daybreak-study-planner.vercel.app/planner)** · [Source](https://github.com/Poohkao2026-beep/Daybreak-study-planner) · [Preview guide](https://github.com/Poohkao2026-beep/Daybreak-study-planner/blob/main/packages/planner-launcher/README.md)
+**[Try the planner](https://daybreak-study-planner.vercel.app/planner)** · [Launcher + Foundation](https://github.com/Poohkao2026-beep/Daybreak-study-planner) · [Preview guide](https://github.com/Poohkao2026-beep/Daybreak-study-planner/blob/main/packages/planner-launcher/README.md)
 
 </div>
 
