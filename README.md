@@ -50,4 +50,11 @@ I write down what a system guarantees, where it can fail, and what the tests act
 
 ## Connect
 
-[Email](mailto:poohkao2026@gmail.com) · [LeetCode](https://leetcode.com/u/OSKMOUNTAIN2027/)
+<div>
+  <a href="https://mail.google.com/mail/?view=cm&fs=1&to=poohkao2026@gmail.com">
+    <img src="https://img.shields.io/badge/Gmail-3D6B58?style=flat-square&logo=gmail&logoColor=white" alt="Gmail">
+  </a>
+  <a href="https://leetcode.com/u/OSKMOUNTAIN2027/">
+    <img src="https://img.shields.io/badge/LeetCode-3D6B58?style=flat-square&logo=leetcode&logoColor=white" alt="LeetCode">
+  </a>
+</div>
