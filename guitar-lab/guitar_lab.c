@@ -1,7 +1,7 @@
 /*
  * ============================================================
  *  POOHKAO'S GUITAR LAB  -  Blues & Rock, Phuket, Thailand
- *  Beginner to Cracked Developer
+ *  A small terminal practice companion written in C11.
  * ============================================================
  *  Concepts used:
  *    variables & types | arrays | 2D arrays | conditions
@@ -13,7 +13,7 @@
  *    - closest-match search (pick your next song)
  *    - max / sum / average (practice log)
  *
- *  Compile:  gcc poohkao_guitar_lab.c -o guitar_lab
+ *  Compile:  gcc -std=c11 -Wall -Wextra guitar_lab.c -o guitar_lab
  *  Run:      ./guitar_lab
  * ============================================================
  */
@@ -176,15 +176,26 @@ int total_minutes(void) {
     return total;
 }
 
-const char *guitar_rank(int minutes) {
-    if (minutes < 30) {
-        return "Bedroom Strummer";
-    } else if (minutes < 120) {
-        return "Open-Mic Hopeful";
-    } else if (minutes < 300) {
-        return "Patong Bar Regular";
+/* Weekly minutes needed for each grade and rank, highest first */
+struct level {
+    int min_minutes;
+    char grade;
+    const char *rank;
+};
+
+static const struct level levels[] = {
+    {300, 'A', "PHUKET BLUES LEGEND"},
+    {120, 'B', "Patong Bar Regular"},
+    {30,  'C', "Open-Mic Hopeful"},
+    {0,   'D', "Bedroom Strummer"},
+};
+
+static const struct level *level_for(int minutes) {
+    int i = 0;
+    while (minutes < levels[i].min_minutes) {
+        i++;
     }
-    return "PHUKET BLUES LEGEND";
+    return &levels[i];
 }
 
 /* ---------- MENU ACTIONS ---------- */
@@ -390,10 +401,9 @@ static void practice_log(void) {
 int main(void) {
     const char name[] = "Poohkao";
     int  choice = -1;
-    char grade;
 
     print_line('=', 46);
-    printf("   %s'S GUITAR LAB\n", "POOHKAO");
+    printf("   POOHKAO'S GUITAR LAB\n");
     printf("   Blues & Rock | Phuket, Thailand\n");
     print_line('=', 46);
     printf("\nSawasdee, %s! Grab your guitar.\n", name);
@@ -428,23 +438,15 @@ int main(void) {
 
     /* Final summary */
     int total = total_minutes();
-    if (total >= 300) {
-        grade = 'A';
-    } else if (total >= 120) {
-        grade = 'B';
-    } else if (total >= 30) {
-        grade = 'C';
-    } else {
-        grade = 'D';
-    }
+    const struct level *level = level_for(total);
 
     printf("\n");
     print_line('=', 46);
     printf("  SESSION SUMMARY FOR %s\n", name);
     print_line('=', 46);
-    printf("  Practice time: %d min (%.1f hours)\n", total, total / 60.0f);
-    printf("  Grade: %c\n", grade);
-    printf("  Rank : %s\n", guitar_rank(total));
+    printf("  Practice time: %d min (%.1f hours)\n", total, total / 60.0);
+    printf("  Grade: %c\n", level->grade);
+    printf("  Rank : %s\n", level->rank);
     printf("\n  Keep jamming at sunset, %s!\n\n", name);
 
     return 0;
