@@ -2,11 +2,9 @@
 
 [Back to Poohkao Platforms](../README.md) · [Architecture and roadmap](https://poohkao-platforms.vercel.app/engineering)
 
-These notes explain the design decisions, trade-offs, and open validation work behind the projects on my profile.
+Design decisions, trade-offs, and open work behind the projects on my profile.
 
-## Architecture · Make the contract inspectable
-
-### SET-PULSE flagship: a separate design for market data ingestion and replay
+## SET-PULSE flagship: market data ingestion and replay
 
 ```text
 UDP / journal file → Decoder → Sequencer → Bounded ring → Consumers
@@ -14,77 +12,50 @@ UDP / journal file → Decoder → Sequencer → Bounded ring → Consumers
                      gaps · duplicates · reorders    Journal → Replay
 ```
 
-This is a design, not a release. I plan to implement the flagship independently, without a dependency on the Practice repository or reuse of its code. Exchange adapters, recovery policies, allocation checks, and byte-for-byte replay verification still need to be implemented and validated. [Flagship roadmap](https://poohkao-platforms.vercel.app/engineering#setpulse) · [Design note](https://poohkao-platforms.vercel.app/blog/set-pulse)
+This is a design, not a release. I will build it independently of the [Practice repository](https://github.com/Poohkao2026-beep/set-pulse-practice) and will not reuse its code. Exchange adapters, recovery policies, allocation checks, and byte-for-byte replay verification are still to do. [Roadmap](https://poohkao-platforms.vercel.app/engineering#setpulse) · [Design note](https://poohkao-platforms.vercel.app/blog/set-pulse)
 
-- **Define determinism precisely.** Pin the engine version, configuration, initial state, and captured external inputs. A shared interface alone does not make concurrent execution deterministic.
-- **Bound memory and pressure.** Target no dynamic allocation after initialization on the defined hot path. Specify queue-full behavior and expose overflow; bounded storage needs an explicit recovery policy.
-- **Separate detection from recovery.** A gap event identifies incomplete state. Restoring that state depends on the feed protocol and belongs in a documented adapter contract.
-- **Make persistence explicit.** Journal framing, versioning, integrity checks, and incomplete writes need defined behavior. Accepting an event into memory is different from persisting it durably.
+- **Determinism needs a definition.** Pin the engine version, configuration, initial state, and captured inputs. A shared interface alone does not make concurrent execution deterministic.
+- **Bound memory and pressure.** No allocation after start-up on the hot path, defined queue-full behavior, and visible overflow.
+- **Detection is not recovery.** A gap event says state is incomplete. Restoring it depends on the feed protocol, so it belongs in a documented adapter.
+- **Persistence is explicit.** Journal framing, versioning, checksums, and torn writes need defined behavior. Accepting an event into memory is not the same as writing it durably.
 
-**Next evidence:** event-model specification → malformed-input and sequence fixtures → allocation and overflow checks → replay comparisons → reproducible latency and throughput measurements.
+**Next:** event-model spec → malformed-input and sequence fixtures → allocation and overflow checks → replay comparisons → reproducible latency and throughput numbers.
 
-### PeakPulse Core: understand the primitive before composing the system
+## PeakPulse Core: understand the primitive first
 
-The public implementation uses a bounded, array-based MPMC queue with per-slot sequence numbers. Full and empty results leave retry, drop, or backoff decisions to the caller. Its tests and benchmark harness provide concrete code to inspect alongside the design.
+A bounded, array-based MPMC queue with per-slot sequence numbers, plus a separate SPSC queue. Full and empty results leave retry, drop, or backoff to the caller.
 
-The repository documents a critical limitation: **the queue is not strictly lock-free**; a producer paused between claiming and publishing a slot can delay consumers. The current CI builds cover Windows and Linux, but do not establish sanitizer coverage or cross-platform performance. The checked-in benchmark sample is a preliminary, unpinned run on one machine.
+**The MPMC queue is not strictly lock-free.** A producer paused between claiming and publishing a slot can delay consumers, and the repository has a test that shows it. CI builds on Windows and Linux and runs ASan/UBSan and TSan on Linux. The checked-in benchmark is a short, unpinned run on one machine, not a performance claim.
 
-[Read the implementation and limitations](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore#queue-design) · [Benchmark methodology](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore/blob/main/docs/benchmarking.md)
+[Implementation and limitations](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore#queue-design) · [Benchmark methodology](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore/blob/main/docs/benchmarking.md)
 
-### Chropexlash: replay has a capture boundary
+## Chropexlash: replay has a capture boundary
 
-The concept asks how to explain an agent failure using the observations that influenced it: tool responses, relevant file changes, clock observations, and supported runtime effects. The proposed stack explores C++17 capture, Rust trace/replay workers, and Python integration; these are planned components, not shipped capabilities.
+How do you explain an agent failure from the observations that caused it: tool responses, file changes, clock reads, and other runtime effects? The planned stack is C++17 capture, Rust trace and replay workers, and Python integration. None of it has shipped.
 
-Replaying a recorded model response and requesting a new generation are different operations. A useful debugger must declare unsupported effects and incomplete traces before claiming determinism. The [interactive concept](https://poohkao-platforms.vercel.app/chropexlash) demonstrates that workflow with authored browser fixtures.
+Replaying a recorded model response and asking for a new one are different operations. A useful debugger has to say which effects it did not capture before it claims determinism. The [interactive concept](https://poohkao-platforms.vercel.app/chropexlash) shows that workflow with hand-written browser fixtures.
 
-## Daybreak · Calm software, practical boundaries
+## Daybreak: calm software with clear boundaries
 
-Choose the next study task, protect focus time, and review progress in English or Thai. The hosted preview uses Next.js and React, IndexedDB for guest records, and optional Firebase-backed accounts and synchronization. Study support and weather cross separate server-side provider boundaries.
+Choose the next study task, protect focus time, and review progress in English or Thai. The hosted preview uses Next.js and React, IndexedDB for guest records, and optional Firebase accounts and sync. AI study support and weather go through server-side routes.
 
-- **Local ownership:** guest planning records stay in the browser; JSON backup and restore provide a recovery path. First use and cloud features need connectivity.
-- **Optional services:** AI study support requires sign-in and consent. Ordinary planning does not depend on AI responses.
-- **Clear source scope:** the public repository contains the preview launcher and an earlier Foundation edition. Running its root source starts Foundation; the launcher opens the current hosted preview.
+- **Local first:** guest records stay in the browser, with JSON backup and restore. First load and cloud features need a connection.
+- **AI is optional:** study support needs sign-in and consent; planning never depends on it.
+- **Source scope:** the public repository holds the launcher and the earlier Foundation edition. Running its source starts Foundation; the launcher opens the hosted preview.
 
-The [preview guide](https://github.com/Poohkao2026-beep/Daybreak-study-planner/blob/main/packages/planner-launcher/README.md) records the stack, release checks, access requirements, and remaining validation. Account synchronization and provider readiness need their own evidence beyond a successful build.
+The [preview guide](https://github.com/Poohkao2026-beep/Daybreak-study-planner/blob/main/packages/planner-launcher/README.md) lists the stack, release checks, and what still needs validation, mainly account sync and provider readiness.
 
 ## Technical focus
 
-- **Systems:** C/C++20, object lifetime, memory ordering, bounded queues, cache behavior, and contention. Distinguish atomic operations from progress guarantees.
-- **Data integrity:** sequencing, explicit anomaly events, journal formats, durability boundaries, and reproducible replay.
-- **Product engineering:** JavaScript, React, Next.js, IndexedDB, and account-aware data flows; make offline, recovery, and provider-failure states understandable.
-- **Fundamentals:** Python, SQL, data structures, and [algorithm practice](https://leetcode.com/u/OSKMOUNTAIN2027/). Understand the mechanism and failure modes before adding another abstraction.
+- **Systems:** C and C++20, object lifetime, memory ordering, bounded queues, cache behavior, contention.
+- **Data integrity:** sequencing, explicit anomaly events, journal formats, durability, reproducible replay.
+- **Product engineering:** JavaScript, React, Next.js, IndexedDB, offline and recovery states, provider failures.
+- **Fundamentals:** Python, SQL, data structures, and [algorithm practice](https://leetcode.com/u/OSKMOUNTAIN2027/).
 
-## Engineering principles
+## How I work
 
-| Principle | How I approach the work |
-| :--- | :--- |
-| **Correctness before speed** | Define invariants and failure conditions, then measure. Publish workload, hardware, compiler settings, and limitations with performance results. |
-| **Architecture as explicit decisions** | Write down responsibilities, ownership, contracts, and rejected alternatives. Keep assumptions close to the code that relies on them. |
-| **Visible failure** | Distinguish network gaps, rejected handoffs, persistence failures, and provider outages. Counters should explain what happened. |
-| **Tests that challenge the contract** | Exercise wraparound, contention, malformed input, interrupted recovery, and replay divergence. Treat planned checks separately from completed verification. |
-| **Understand before abstracting** | Trace data movement, allocation, scheduling, and external effects. Choose a tool for its constraints as well as its features. |
-| **Usability is system behavior** | Make consent, offline limits, recovery, language, and accessibility part of the product contract. |
-
-## Technical debt · Keep the cost visible
-
-My standard for debt is a decision record: **what is deferred, why, who owns it, what can fail, and what triggers repayment**.
-
-- **Prioritize by consequence:** data loss, broken access boundaries, and correctness defects come before cosmetic cleanup. Record likelihood, impact, and the cost of waiting.
-- **Refactor in reviewable steps:** establish the behavior to preserve, change one boundary at a time, and keep a rollback path. Add a regression check when it protects a meaningful failure case.
-- **Close with evidence:** a migration needs a recovery check; a concurrency change needs relevant stress and sanitizer evidence; an optimization needs a comparable baseline. A green build answers only part of the question.
-
-Current examples are visible in the work: PeakPulse’s sanitizer and platform gaps, SET-PULSE’s unverified replay and allocation targets, and Daybreak’s remaining account-sync and recovery validation. Naming them makes the next investment clearer.
-
-## Security and trust boundaries
-
-Security is a design and verification responsibility. These are the questions I bring to a system, with implementation status documented per project:
-
-| Boundary | Questions that guide the design |
-| :--- | :--- |
-| **Untrusted input → internal state** | Are lengths, formats, sequence ranges, and resource budgets checked before parsing or applying changes? What happens to truncated or malformed input? |
-| **Browser → account data** | Is identity verified on the server? Is access authorized for the specific record and account? What survives sign-out or an account switch? |
-| **App → external provider** | Are credentials kept server-side, shared context intentional, and consent explicit? Can the core workflow tolerate timeout, quota exhaustion, or provider failure? |
-| **Agent execution → trace storage** | What may be captured? How would secrets be excluded or redacted, access scoped, tenants isolated, and retention enforced? These remain Chropexlash design requirements. |
-| **Dependency → release** | What changed, which permissions are required, and what verifies the shipped artifact? Can an unsafe release be rolled back and affected data recovered? |
-
-A local-first design still needs access controls wherever cloud services exist. Replayability still needs capture consent and careful handling of private data. Neither property is a security certification.
+- **Correct, then fast.** Write down invariants and failure cases before measuring. Publish workload, hardware, compiler flags, and limits with any number.
+- **Make failure visible.** Gaps, rejected hand-offs, persistence errors, and provider outages should each be distinguishable and counted.
+- **Test the contract, not the happy path.** Wraparound, contention, malformed input, interrupted recovery, replay divergence.
+- **Name the debt.** Each deferred item gets what is deferred, why, what can break, and what triggers the fix. Right now that means Daybreak's account-sync validation and SET-PULSE's unbuilt replay and allocation checks.
+- **Trust boundaries are design work.** Check identity on the server, keep credentials server-side, treat every input as untrusted, and treat local-first and replayable as features, not security guarantees.
