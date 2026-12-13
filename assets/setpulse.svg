@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SET-PULSE Practice">
+  <defs>
+    <linearGradient id="sp-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#f3f1ff"/>
+      <stop offset="1" stop-color="#cbd6f0"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="16" fill="url(#sp-bg)" stroke="#7d8db5"/>
+  <!-- a sequence of events with one gap made visible -->
+  <g stroke-width="2">
+    <rect x="9" y="25" width="9" height="14" rx="2.5" fill="#33456e" stroke="#33456e"/>
+    <rect x="21" y="25" width="9" height="14" rx="2.5" fill="#33456e" stroke="#33456e"/>
+    <rect x="33" y="25" width="9" height="14" rx="2.5" fill="none" stroke="#e9843f" stroke-dasharray="3 2.4"/>
+    <rect x="45" y="25" width="9" height="14" rx="2.5" fill="#33456e" stroke="#33456e"/>
+  </g>
+  <!-- replay arrow: same input, same output -->
+  <path d="M13 47C22 54 42 54 51 47" fill="none" stroke="#5c74a8" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M47 44.5L51.5 47L48 50.8" fill="none" stroke="#5c74a8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13 17H51" stroke="#9aa9cc" stroke-width="2" stroke-linecap="round"/>
+</svg>
