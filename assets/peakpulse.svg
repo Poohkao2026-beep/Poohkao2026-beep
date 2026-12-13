@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="PeakPulse Core">
+  <defs>
+    <linearGradient id="pp-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#20414a"/>
+      <stop offset="1" stop-color="#0f2429"/>
+    </linearGradient>
+    <linearGradient id="pp-line" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#ffd0a0"/>
+      <stop offset="1" stop-color="#ff9650"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="16" fill="url(#pp-bg)" stroke="#3f6a72"/>
+  <!-- ring of slots: the bounded queue -->
+  <g fill="none" stroke="#a3dbd2" stroke-width="3" stroke-linecap="round" opacity=".55">
+    <path d="M14.5 42A20 20 0 0 1 49.5 42" stroke-dasharray="5 4"/>
+  </g>
+  <!-- mountain pulse: one message crossing the peak -->
+  <path d="M9 41H20L25 33L30 45L36 20L42 37L46 31L55 41" fill="none" stroke="url(#pp-line)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="36" cy="20" r="3.2" fill="#fff"/>
+</svg>
