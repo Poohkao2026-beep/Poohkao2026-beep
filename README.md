@@ -9,7 +9,7 @@
 
 ### Daybreak · Live web preview
 
-<img src="assets/daybreak.svg" alt="Daybreak. A little more structure. A little less pressure." width="340">
+<img src="https://raw.githubusercontent.com/Poohkao2026-beep/Daybreak-study-planner/main/.github/brand/logo.svg" alt="Daybreak. A little more structure. A little less pressure." width="340">
 
 A study planner in English and Thai. Plan around deadlines, protect focus time, and see the workload ahead. Guest planning data stays in the browser and can be backed up as JSON.
 
@@ -19,7 +19,7 @@ A study planner in English and Thai. Plan around deadlines, protect focus time, 
 
 ### SET-PULSE Practice · Public C++20 project
 
-<img src="assets/setpulse.svg" alt="SET-PULSE Practice logo" width="56" align="left">
+<img src="https://raw.githubusercontent.com/Poohkao2026-beep/set-pulse-practice/main/.github/brand/logo.svg" alt="SET-PULSE Practice logo" width="56" align="left">
 
 Generate a sample event stream, write it to a journal, and compare the digests from two replays. It’s a standalone exercise; the planned SET-PULSE flagship is a separate design.
 <br clear="left">
@@ -35,7 +35,7 @@ Generate a sample event stream, write it to a journal, and compare the digests f
 
 ### PeakPulse Core · Public C++20 library
 
-<img src="assets/peakpulse.svg" alt="PeakPulse Core logo" width="56" align="left">
+<img src="https://raw.githubusercontent.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore/main/.github/brand/logo.svg" alt="PeakPulse Core logo" width="56" align="left">
 
 A fixed-capacity queue for passing messages between threads. Inspect the Windows and Linux builds, how full and empty queues are handled, and why the implementation isn’t strictly lock-free.
 <br clear="left">
