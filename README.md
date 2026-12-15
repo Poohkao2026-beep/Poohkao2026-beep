@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/poohkao-logo.svg" alt="Poohkao Platforms logo" width="300">
+  <img src=".github/brand/banner.png" alt="poohkao.platforms. Correctness first. Then speed." width="100%">
   <h1>Poohkao Platforms</h1>
   <p>I’m Poohkao. I build local-first study software and C++ tools for recording, replaying, and explaining system behavior.</p>
   <p><strong><a href="https://poohkao-platforms.vercel.app/">Explore Poohkao Platforms</a></strong> · <a href="docs/engineering-notes.md">Engineering notes</a></p>
