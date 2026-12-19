@@ -27,7 +27,7 @@ This is a design, not a release. I plan to implement the flagship independently,
 
 The public implementation uses a bounded, array-based MPMC queue with per-slot sequence numbers. Full and empty results leave retry, drop, or backoff decisions to the caller. Its tests and benchmark harness provide concrete code to inspect alongside the design.
 
-The repository documents a critical limitation: **the queue is not strictly lock-free**; a producer paused between claiming and publishing a slot can delay consumers. The current CI builds cover Windows and Linux, but do not establish sanitizer coverage or cross-platform performance. The checked-in benchmark sample is a preliminary, unpinned run on one machine.
+The repository documents a critical limitation: **the queue is not strictly lock-free**; a producer paused between claiming and publishing a slot can delay consumers. CI runs ThreadSanitizer on Linux and macOS arm64, ASan and UBSan on Linux, mutation checks, and an MSVC build on Windows. GenMC shows that each acquire and release in the SPSC queue is needed; the MPMC queue has no such proof yet. The published numbers come from one shared cloud VM, and the first latency table understated the tail because it timed items from when they were sent; the harness now times from when each item was due.
 
 [Read the implementation and limitations](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore#queue-design) · [Benchmark methodology](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore/blob/main/docs/benchmarking.md)
 
