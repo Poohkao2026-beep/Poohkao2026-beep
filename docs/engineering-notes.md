@@ -37,21 +37,10 @@ The concept asks how to explain an agent failure using the observations that inf
 
 Replaying a recorded model response and requesting a new generation are different operations. A useful debugger must declare unsupported effects and incomplete traces before claiming determinism. The [interactive concept](https://poohkao-platforms.vercel.app/chropexlash) demonstrates that workflow with authored browser fixtures.
 
-## Daybreak · Calm software, practical boundaries
-
-Choose the next study task, protect focus time, and review progress in English or Thai. The hosted preview uses Next.js and React, IndexedDB for guest records, and optional Firebase-backed accounts and synchronization. Study support and weather cross separate server-side provider boundaries.
-
-- **Local ownership:** guest planning records stay in the browser; JSON backup and restore provide a recovery path. First use and cloud features need connectivity.
-- **Optional services:** AI study support requires sign-in and consent. Ordinary planning does not depend on AI responses.
-- **Clear source scope:** the public repository contains the preview launcher and an earlier Foundation edition. Running its root source starts Foundation; the launcher opens the current hosted preview.
-
-The [preview guide](https://github.com/Poohkao2026-beep/Daybreak-study-planner/blob/main/packages/planner-launcher/README.md) records the stack, release checks, access requirements, and remaining validation. Account synchronization and provider readiness need their own evidence beyond a successful build.
-
 ## Technical focus
 
 - **Systems:** C/C++20, object lifetime, memory ordering, bounded queues, cache behavior, and contention. Distinguish atomic operations from progress guarantees.
 - **Data integrity:** sequencing, explicit anomaly events, journal formats, durability boundaries, and reproducible replay.
-- **Product engineering:** JavaScript, React, Next.js, IndexedDB, and account-aware data flows; make offline, recovery, and provider-failure states understandable.
 - **Fundamentals:** Python, SQL, data structures, and [algorithm practice](https://leetcode.com/u/OSKMOUNTAIN2027/). Understand the mechanism and failure modes before adding another abstraction.
 
 ## Engineering principles
@@ -60,10 +49,9 @@ The [preview guide](https://github.com/Poohkao2026-beep/Daybreak-study-planner/b
 | :--- | :--- |
 | **Correctness before speed** | Define invariants and failure conditions, then measure. Publish workload, hardware, compiler settings, and limitations with performance results. |
 | **Architecture as explicit decisions** | Write down responsibilities, ownership, contracts, and rejected alternatives. Keep assumptions close to the code that relies on them. |
-| **Visible failure** | Distinguish network gaps, rejected handoffs, persistence failures, and provider outages. Counters should explain what happened. |
+| **Visible failure** | Distinguish network gaps, rejected handoffs, and persistence failures. Counters should explain what happened. |
 | **Tests that challenge the contract** | Exercise wraparound, contention, malformed input, interrupted recovery, and replay divergence. Treat planned checks separately from completed verification. |
 | **Understand before abstracting** | Trace data movement, allocation, scheduling, and external effects. Choose a tool for its constraints as well as its features. |
-| **Usability is system behavior** | Make consent, offline limits, recovery, language, and accessibility part of the product contract. |
 
 ## Technical debt · Keep the cost visible
 
@@ -73,7 +61,7 @@ My standard for debt is a decision record: **what is deferred, why, who owns it,
 - **Refactor in reviewable steps:** establish the behavior to preserve, change one boundary at a time, and keep a rollback path. Add a regression check when it protects a meaningful failure case.
 - **Close with evidence:** a migration needs a recovery check; a concurrency change needs relevant stress and sanitizer evidence; an optimization needs a comparable baseline. A green build answers only part of the question.
 
-Current examples are visible in the work: PeakPulse’s sanitizer and platform gaps, SET-PULSE’s unverified replay and allocation targets, and Daybreak’s remaining account-sync and recovery validation. Naming them makes the next investment clearer.
+Current examples are visible in the work: PeakPulse’s missing MPMC model check and dedicated-hardware latency gate, and SET-PULSE’s missing `fsync` durability and fuzz targets. Naming them makes the next investment clearer.
 
 ## Security and trust boundaries
 
@@ -82,9 +70,7 @@ Security is a design and verification responsibility. These are the questions I 
 | Boundary | Questions that guide the design |
 | :--- | :--- |
 | **Untrusted input → internal state** | Are lengths, formats, sequence ranges, and resource budgets checked before parsing or applying changes? What happens to truncated or malformed input? |
-| **Browser → account data** | Is identity verified on the server? Is access authorized for the specific record and account? What survives sign-out or an account switch? |
-| **App → external provider** | Are credentials kept server-side, shared context intentional, and consent explicit? Can the core workflow tolerate timeout, quota exhaustion, or provider failure? |
 | **Agent execution → trace storage** | What may be captured? How would secrets be excluded or redacted, access scoped, tenants isolated, and retention enforced? These remain Chropexlash design requirements. |
 | **Dependency → release** | What changed, which permissions are required, and what verifies the shipped artifact? Can an unsafe release be rolled back and affected data recovered? |
 
-A local-first design still needs access controls wherever cloud services exist. Replayability still needs capture consent and careful handling of private data. Neither property is a security certification.
+Replayability still needs capture consent and careful handling of private data, and it is not a security certification.
