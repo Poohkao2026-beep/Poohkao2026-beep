@@ -1,71 +1,36 @@
 <div align="center">
   <img src=".github/brand/logo-animated.svg" alt="poohkao.platforms" width="360">
   <h1>Poohkao Platforms</h1>
-  <p><strong>C++20 systems work: bounded concurrent queues, memory ordering, and journal replay that gives the same result every time.</strong></p>
-  <p>Each project is tested with sanitizers and model checking, and every benchmark links to its machine, method and raw data.</p>
+  <p><strong>C++20 systems for two jobs: passing work between threads within a fixed memory budget, and replaying recorded events after a failure.</strong></p>
   <p><a href="https://poohkao-platforms.vercel.app/"><strong>Website</strong></a> · <a href="docs/engineering-notes.md">Engineering notes</a> · <a href="mailto:poohkao2026@gmail.com">Email</a></p>
 </div>
 
-## At a glance
-
-| Project | What it is | Status | Built with |
-| --- | --- | --- | --- |
-| [PeakPulse Core](#peakpulse-core--bounded-c20-queues) | Bounded SPSC and MPMC queues for passing messages between threads | Early-stage public library, MIT | C++20, CMake, GoogleTest, Google Benchmark, GenMC |
-| [SET-PULSE Practice](#set-pulse-practice--journal-and-deterministic-replay) | Checksummed event journal with sequence checks and deterministic replay | Public learning project, offline, synthetic data | C++20, CMake, CRC32C |
-
-## PeakPulse Core · Bounded C++20 queues
+## PeakPulse Core · Pass work without growing the queue
 
 <img src="https://raw.githubusercontent.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore/main/.github/brand/logo.svg" alt="PeakPulse Core logo" width="56" align="left">
 
-A dedicated single-producer, single-consumer queue and a general multi-producer ring in the style of Vyukov's bounded MPMC design. Storage is fixed up front, push and pop never allocate, and full or empty is returned to the caller to retry, drop or back off. The MPMC ring is **not strictly lock-free**, and the README explains why.
+Use a bounded C++20 queue when one thread produces work faster than another can consume it. PeakPulse allocates the queue storage up front and tells callers when it’s full so they can decide whether to retry, drop, or back off. It provides dedicated SPSC and general MPMC queues. The MPMC queue is **not strictly lock-free**.
 <br clear="left">
 
-| Shared 4-vCPU Linux VM, GCC 13.3 `-O3`, 13 Dec 2026, medians | Result |
-| --- | ---: |
-| SPSC queue, 1 producer → 1 consumer | 103.9 M items/s, about 9× the MPMC ring in the same run |
-| MPMC ring vs `std::mutex` + `std::deque`, 1 → 1 | 4.66 vs 3.27 M items/s |
-| MPMC ring vs mutex, 2 producers → 1 consumer | 4.32 vs 5.50 M items/s (the mutex wins here) |
+**[Build and test](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore#build-and-test)** · [SPSC model checking and assembly CI](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore/blob/main/docs/memory-model.md) · [Benchmark audit and raw data](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore/blob/main/benchmarks/vm_audit_report.md)
 
-- **Memory ordering:** GenMC model-checks the SPSC queue under RC11, IMM and x86 TSO and shows that each acquire and release is needed. A CI check reads the generated assembly for x86-64 and ARM64 and fails if an unneeded fence or a function call appears on the hot path.
-- **Verification in CI:** ThreadSanitizer on Linux and macOS arm64, ASan and UBSan on Linux, an MSVC build on Windows, an allocation guard that aborts if either queue allocates after start, and mutation checks that weaken each atomic order and require a test to fail.
-- **Correcting my own benchmark:** my first latency table timed items from when they were sent, which hides queueing delay. I rebuilt the harness to time from when each item was due, with pinned cores and TSC timestamps. On the same kind of VM, the ring's p99 at half load is about 0.8 ms, and the SPSC queue's own hand-off is about 380 ns at p50.
+The SPSC model checks are bounded; they’re not an MPMC proof. In the shared-VM 2-producer/1-consumer run, the mutex baseline won on throughput. The audit explains why the old tail-latency numbers were too optimistic and how I fixed the measurement. These are not bare-metal results.
 
-**[Build and test](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore#build-and-test)** · [Measured results and raw data](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore#measured-results) · [Memory model](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore/blob/main/docs/memory-model.md) · [Benchmark audit](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore/blob/main/benchmarks/vm_audit_report.md)
-
-## SET-PULSE Practice · Journal and deterministic replay
+## SET-PULSE Practice · Replay a record of what happened
 
 <img src="https://raw.githubusercontent.com/Poohkao2026-beep/set-pulse-practice/main/.github/brand/logo.svg" alt="SET-PULSE Practice logo" width="56" align="left">
 
-Generate a synthetic event stream, write it to a CRC32C-framed journal, recover from damage, and confirm that two replays produce the same digest. There are no exchange feeds or trading strategies here; the planned SET-PULSE flagship is a separate design.
+Write a synthetic event stream to a checksummed journal, recover what’s readable after damage, and check that replay produces the same digest. This is an offline learning project, separate from the flagship SET-PULSE design. It uses no live exchange feeds.
 <br clear="left">
 
-| Shared 4-vCPU Linux VM, GCC 13.3 `-O3`, 13 Dec 2026 | Median |
-| --- | ---: |
-| Ring, 1 producer → 1 consumer | 7.5 M items/s |
-| Journal append, CRC32C framed | 2.3 M records/s |
-| Journal recover + deterministic replay | 2.1 M records/s |
-| Replays of a 1 M-trade journal with identical digest | 16 / 16 |
+**[Run a replay](https://github.com/Poohkao2026-beep/set-pulse-practice#run)** · [Corruption and replay checks](https://github.com/Poohkao2026-beep/set-pulse-practice/blob/main/docs/verification.md) · [Flagship design](https://poohkao-platforms.vercel.app/blog/set-pulse)
 
-- **Damage costs only the damaged record:** a chaos check damages journals six ways (truncation, torn writes, and bit flips in a record, its CRC, its size field and the header) and kills a live ingest with SIGKILL. Its first run found 4 faults in 350 damaged journals; after the fix it finds none.
-- **Verification in CI:** Release, ASan and UBSan, ThreadSanitizer, a golden-digest replay, corruption fixtures, clang-format and clang-tidy, with GCC and Clang.
+## GitHub stats
 
-**[Run a replay](https://github.com/Poohkao2026-beep/set-pulse-practice#run)** · [Benchmark method and raw output](https://github.com/Poohkao2026-beep/set-pulse-practice/blob/main/docs/performance/benchmarks.md) · [What each check proves](https://github.com/Poohkao2026-beep/set-pulse-practice/blob/main/docs/verification.md) · [Flagship design](https://poohkao-platforms.vercel.app/blog/set-pulse)
-
-## Technical focus
-
-- **Languages:** C++20 (atomics and the memory model, object lifetime, templates), C, Python for tooling.
-- **Concurrency:** bounded queues, acquire and release ordering, false sharing and cache-line layout, contention, and the difference between atomic operations and progress guarantees.
-- **Verification:** ThreadSanitizer, AddressSanitizer, UBSan, GenMC model checking, mutation testing, assembly checks.
-- **Performance:** Google Benchmark, open-loop latency measurement without coordinated omission, pinned cores, `perf`, reporting spread and confidence intervals rather than single numbers.
-- **Build and CI:** CMake presets, GCC, Clang and MSVC, GitHub Actions on Linux, macOS arm64 and Windows.
-
-## How I work
-
-- **Numbers come with a machine, a method and a spread.** Results from a shared VM are labelled as one data point, not a promise.
-- **Limits sit next to claims.** If the code doesn't do something yet, the README says so.
-- **Tests try to prove me wrong.** Sanitizers, model checking and mutation checks run in CI, not just happy-path tests.
-
-The [engineering notes](docs/engineering-notes.md) go deeper on replay design, queue limits and the trade-offs behind each project.
+<div align="center">
+  <img src="https://github-stats-extended.vercel.app/api?username=Poohkao2026-beep&theme=tokyonight&hide_border=true&show_icons=true" alt="GitHub Stats" width="460">
+  <img src="https://github-stats-extended.vercel.app/api/top-langs/?username=Poohkao2026-beep&theme=tokyonight&hide_border=true&layout=compact&exclude_lang=javascript,css,html" alt="Top Languages" width="330">
+</div>
 
 ## Connect
 
