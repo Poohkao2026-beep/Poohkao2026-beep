@@ -17,7 +17,7 @@
 
 <img src="https://raw.githubusercontent.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore/main/.github/brand/logo.svg" alt="PeakPulse Core logo" width="56" align="left">
 
-A dedicated single-producer, single-consumer queue and a general multi-producer ring in the style of Vyukov's bounded MPMC design. Storage is fixed up front, push and pop never allocate, and full or empty is returned to the caller to retry, drop or back off. The MPMC ring is **not strictly lock-free**, and the README explains why.
+A dedicated single-producer, single-consumer queue and a general multi-producer ring in the style of Vyukov's bounded MPMC design. Storage is fixed up front, push and pop never allocate, and full or empty is returned to the caller to retry, drop or back off. The MPMC ring is **not strictly lock-free**, and the README explains why. First tagged pre-release: [v0.1.0](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore/releases/tag/v0.1.0), 25 Dec 2026, with every README claim tied to its evidence in a [claims table](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore/blob/main/docs/claims.md).
 <br clear="left">
 
 | Shared 4-vCPU Linux VM, GCC 13.3 `-O3`, 13 Dec 2026, medians | Result |
@@ -26,9 +26,11 @@ A dedicated single-producer, single-consumer queue and a general multi-producer 
 | MPMC ring vs `std::mutex` + `std::deque`, 1 → 1 | 4.66 vs 3.27 M items/s |
 | MPMC ring vs mutex, 2 producers → 1 consumer | 4.32 vs 5.50 M items/s (the mutex wins here) |
 
-- **Memory ordering:** GenMC model-checks the SPSC queue under RC11, IMM and x86 TSO and shows that each acquire and release is needed. A CI check reads the generated assembly for x86-64 and ARM64 and fails if an unneeded fence or a function call appears on the hot path.
-- **Verification in CI:** ThreadSanitizer on Linux and macOS arm64, ASan and UBSan on Linux, an MSVC build on Windows, an allocation guard that aborts if either queue allocates after start, and mutation checks that weaken each atomic order and require a test to fail.
-- **A corrected benchmark:** the first latency table timed items from when they were sent, which hides queueing delay. The harness, rebuilt in commits by Claude, now times from when each item was due, with pinned cores and TSC timestamps. On the same kind of VM, the ring's p99 at half load is about 0.8 ms, and the SPSC queue's own hand-off is about 380 ns at p50.
+- **Memory ordering:** GenMC model-checks the SPSC queue at small bounds under RC11, IMM, x86 TSO and ARMv8 and shows that each acquire and release is needed. The MPMC ring has no model check yet. A CI check reads the generated assembly for x86-64 and ARM64 and fails if an unneeded fence or a function call appears on the hot path.
+- **Verification in CI:** ThreadSanitizer, ASan and UBSan on x86-64 and ARM64 Linux with GCC and Clang, an MSVC build on Windows, an allocation guard that aborts if either queue allocates after start, and mutation checks that weaken each atomic order and require a test to fail.
+- **A corrected benchmark:** the first latency table timed items from when they were sent, which hides queueing delay. The harness, rebuilt in commits by Claude, now times from when each item was due, with pinned cores and TSC timestamps. On the same kind of VM, with 2 producers and 1 consumer at half load, the ring's p99 is about 0.8 ms; at 1 M items/s, the SPSC queue's p50 is about 0.6 µs.
+- **Measured against other queues:** on one shared VM, PeakPulse's SPSC queue moved fewer items per second than `moodycamel::ReaderWriterQueue` in every setup, and fewer than `rigtorp::SPSCQueue` with GCC. The [comparison](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore/blob/main/benchmarks/results/compare-linux-x86_64-2026-12-23/README.md) is kept, and the README makes no speed claim against them.
+- **Not yet run:** macOS arm64 ThreadSanitizer and mutation jobs have not had a GitHub runner since 15 Dec 2026, and nothing has been measured on bare metal.
 
 **[Build and test](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore#build-and-test)** · [Measured results and raw data](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore#measured-results) · [Memory model](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore/blob/main/docs/memory-model.md) · [Benchmark audit](https://github.com/Poohkao2026-beep/Main1PeakPulseOrogenyCore/blob/main/benchmarks/vm_audit_report.md)
 
