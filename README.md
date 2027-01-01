@@ -75,10 +75,10 @@ The [engineering notes](docs/engineering-notes.md) go deeper on replay design, q
 
 <div>
   <a href="https://poohkao.com/">
-    <img src="https://img.shields.io/badge/Website-3D6B58?style=flat-square&logo=vercel&logoColor=white" alt="Website">
+    <img src="https://img.shields.io/badge/Website-3D6B58?style=flat-square" alt="Website">
   </a>
   <a href="mailto:hello@poohkao.com">
-    <img src="https://img.shields.io/badge/Email-3D6B58?style=flat-square&logo=gmail&logoColor=white" alt="Email">
+    <img src="https://img.shields.io/badge/Email-3D6B58?style=flat-square" alt="Email">
   </a>
   <a href="https://leetcode.com/u/OSKMOUNTAIN2027/">
     <img src="https://img.shields.io/badge/LeetCode-3D6B58?style=flat-square&logo=leetcode&logoColor=white" alt="LeetCode">
