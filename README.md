@@ -3,7 +3,7 @@
   <h1>Poohkao Platforms</h1>
   <p><strong>C++20 systems work: bounded concurrent queues, memory ordering, and journal replay that gives the same result every time.</strong></p>
   <p>Both projects run sanitizers in CI, and PeakPulse's one-to-one queue is also model-checked. Every benchmark links to its machine, method and raw data. The projects are built with AI tools, credited in the commit history.</p>
-  <p><a href="https://poohkao-platforms.vercel.app/"><strong>Website</strong></a> · <a href="docs/engineering-notes.md">Engineering notes</a> · <a href="mailto:poohkao2026@gmail.com">Email</a></p>
+  <p><a href="https://poohkao.com/"><strong>Website</strong></a> · <a href="docs/engineering-notes.md">Engineering notes</a> · <a href="mailto:hello@poohkao.com">Email</a></p>
 </div>
 
 ## At a glance
@@ -74,11 +74,11 @@ The [engineering notes](docs/engineering-notes.md) go deeper on replay design, q
 ## Connect
 
 <div>
-  <a href="https://poohkao-platforms.vercel.app/">
-    <img src="https://img.shields.io/badge/Website-3D6B58?style=flat-square&logo=vercel&logoColor=white" alt="Website">
+  <a href="https://poohkao.com/">
+    <img src="https://img.shields.io/badge/Website-3D6B58?style=flat-square" alt="Website">
   </a>
-  <a href="mailto:poohkao2026@gmail.com">
-    <img src="https://img.shields.io/badge/Email-3D6B58?style=flat-square&logo=gmail&logoColor=white" alt="Email">
+  <a href="mailto:hello@poohkao.com">
+    <img src="https://img.shields.io/badge/Email-3D6B58?style=flat-square" alt="Email">
   </a>
   <a href="https://leetcode.com/u/OSKMOUNTAIN2027/">
     <img src="https://img.shields.io/badge/LeetCode-3D6B58?style=flat-square&logo=leetcode&logoColor=white" alt="LeetCode">
