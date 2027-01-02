@@ -1,5 +1,5 @@
 <div align="center">
-  <img src=".github/brand/logo-animated.svg" alt="poohkao.platforms" width="360">
+  <img src=".github/brand/logo-animated.svg" alt="Poohkao Platforms" width="360">
   <h1>Poohkao Platforms</h1>
   <p><strong>C++20 systems work: bounded concurrent queues, memory ordering, and journal replay that gives the same result every time.</strong></p>
   <p>Both projects run sanitizers in CI, and PeakPulse's one-to-one queue is also model-checked. Every benchmark links to its machine, method and raw data. The projects are built with AI tools, credited in the commit history.</p>
